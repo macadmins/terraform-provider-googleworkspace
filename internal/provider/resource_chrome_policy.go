@@ -280,7 +280,7 @@ func resourceChromePolicyUpdate(ctx context.Context, d *schema.ResourceData, met
 				return retryErr
 			})
 			if err != nil {
-				if isNonFatalDeleteError(err) {
+				if isNonFatalInheritBeforeModifyError(err) {
 					log.Printf("[DEBUG] Ignoring non-fatal error during OU policy inheritance (update): %v", err)
 				} else {
 					return diag.FromErr(err)
@@ -341,7 +341,7 @@ func resourceChromePolicyUpdate(ctx context.Context, d *schema.ResourceData, met
 						return retryErr
 					})
 					if err != nil {
-						if isNonFatalDeleteError(err) {
+						if isNonFatalInheritBeforeModifyError(err) {
 							log.Printf("[DEBUG] Ignoring non-fatal error during OU policy inheritance (update) for %s=%s: %v", keyValuePair["key"], keyValuePair["value"], err)
 						} else {
 							return diag.FromErr(err)

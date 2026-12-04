@@ -1,3 +1,9 @@
+## 1.5.4 (Unreleased)
+
+BUG FIXES
+
+* `googleworkspace_chrome_policy`: an in-place update of a self-hosted extension (one with `chrome.users.apps.AppInstallationUrl`) on an org unit no longer fails with `Custom url can only be inherited if it is configured in a parent Organizational Unit`. The update ignores that error from the pre-update `BatchInherit` call and continues to `BatchModify`. Delete still treats it as fatal.
+
 ## 1.5.3 (October 23, 2026)
 
 SECURITY:
