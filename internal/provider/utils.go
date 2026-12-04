@@ -91,6 +91,22 @@ func isNonFatalDeleteError(err error) bool {
 		strings.Contains(msg, "do not exist in Chrome Web Store and do not have a Url specified")
 }
 
+// isNonFatalInheritBeforeModifyError returns true for 400 errors that can be
+// ignored when an OU Chrome policy update runs BatchInherit before BatchModify.
+//
+// It covers every isNonFatalDeleteError case plus "Custom url can only be
+// inherited if it is configured in a parent Organizational Unit". The API
+// returns that error for a self-hosted app (one with an AppInstallationUrl)
+// that no ancestor OU configures. The inherit call changes nothing, and the
+// BatchModify that follows writes the new values, so the update still converges.
+//
+// Delete does not ignore this error: no BatchModify follows it there, so the
+// app would stay configured while Terraform drops it from state.
+func isNonFatalInheritBeforeModifyError(err error) bool {
+	return isNonFatalDeleteError(err) ||
+		strings.Contains(err.Error(), "Custom url can only be inherited")
+}
+
 func handleNotFoundError(err error, d *schema.ResourceData, resource string) diag.Diagnostics {
 	if isApiErrorWithCode(err, 404) {
 		log.Printf("[WARN] Removing %s because it's gone", resource)

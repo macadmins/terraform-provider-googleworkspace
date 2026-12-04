@@ -1,6 +1,7 @@
 package googleworkspace
 
 import (
+	"errors"
 	"testing"
 )
 
@@ -68,5 +69,26 @@ func TestIsEmail(t *testing.T) {
 		if tc.want != got {
 			t.Fatalf("expected: %v, got: %v", tc.want, got)
 		}
+	}
+}
+
+func TestIsNonFatalInheritBeforeModifyError(t *testing.T) {
+	customURL := errors.New("googleapi: Error 400: Custom url can only be inherited if it is configured in a " +
+		"parent Organizational Unit. The following app(s) are violating this: chrome:abc., badRequest")
+	installType := errors.New("googleapi: Error 400: Install Type can only be inherited if it is configured in a " +
+		"parent Organizational Unit., badRequest")
+	other := errors.New("googleapi: Error 400: Invalid value, badRequest")
+
+	if !isNonFatalInheritBeforeModifyError(customURL) {
+		t.Error("custom url inherit error must be non-fatal on update")
+	}
+	if !isNonFatalInheritBeforeModifyError(installType) {
+		t.Error("install type inherit error must stay non-fatal on update")
+	}
+	if isNonFatalInheritBeforeModifyError(other) {
+		t.Error("unrelated 400 must stay fatal on update")
+	}
+	if isNonFatalDeleteError(customURL) {
+		t.Error("custom url inherit error must stay fatal on delete")
 	}
 }
